@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#100C26">
+  <meta name="description" content="Зимовка — студенческий концепт пиксельного адвент-календаря для Aviasales: четыре недели декабря, четыре страны, шестнадцать мини-игр. Промокоды в игре демонстрационные.">
+  <title>Зимовка — пиксельный адвент-календарь</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    @font-face {
+      font-family: "PressStart";
+      src: url("PressStart2P-Regular.ttf") format("truetype");
+      font-display: swap;
+    }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #100C26;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior: none;
+    }
+    #unity-canvas {
+      position: fixed; left: 0; top: 0;
+      width: 100vw; height: 100vh; height: 100dvh;
+      display: block; outline: none; background: #100C26;
+      touch-action: none;
+    }
+    #loader {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+      background: linear-gradient(#100C26 0%, #271C55 55%, #5C2E80 100%);
+      color: #FFF4E0; font-family: "PressStart", monospace; text-align: center;
+    }
+    #loader h1 {
+      margin: 0; font-weight: normal; letter-spacing: 2px;
+      font-size: clamp(28px, 9vw, 56px); color: #FFD166; text-shadow: 6px 6px 0 #FF6B3D;
+    }
+    #loader p { margin: 0; font-size: 12px; line-height: 1.9; color: #C9D3F2; }
+    #bar {
+      width: min(70vw, 360px); height: 24px;
+      border: 6px solid #FFF4E0; box-shadow: 6px 6px 0 #0A0820; background: #232A63;
+    }
+    #fill {
+      width: 0%; height: 100%;
+      background: repeating-linear-gradient(90deg, #FFB547 0 12px, #FFD166 12px 24px);
+    }
+    #error { display: none; max-width: 80vw; color: #FF6B3D; }
+    #loader .note { font-size: 10px; color: #8C8FA8; max-width: 80vw; }
+    /* Постоянная пометка внизу: игра — студенческий концепт, а не продукт Aviasales. */
+    #disclaimer {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      padding: 3px 8px calc(3px + env(safe-area-inset-bottom, 0px));
+      font: 10px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: rgba(201, 211, 242, 0.75); background: rgba(16, 12, 38, 0.55);
+      text-align: center; pointer-events: none; z-index: 5;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="loader">
+    <h1>ЗИМОВКА</h1>
+    <p>пиксельный адвент-календарь<br>Aviasales</p>
+    <div id="bar"><div id="fill"></div></div>
+    <p id="status">загружаем снег…</p>
+    <p id="error"></p>
+    <p class="note">Студенческий концепт. Не официальный продукт Aviasales, промокоды в игре — демо.</p>
+  </div>
+  <div id="disclaimer">Студенческий концепт «Зимовка» · не официальный продукт Aviasales · промокоды демо</div>
+  <script src="WebGL.loader.js"></script>
+  <script>
+    var canvas = document.querySelector("#unity-canvas");
+    var fill = document.querySelector("#fill");
+    var loader = document.querySelector("#loader");
+    var config = {
+      arguments: [],
+      dataUrl: "WebGL.data.unityweb",
+      frameworkUrl: "WebGL.framework.js.unityweb",
+      codeUrl: "WebGL.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "Zimovka",
+      productName: "Зимовка",
+      productVersion: "1.0",
+      // Сохранения (PlayerPrefs → IndexedDB) синхронизируются автоматически.
+      autoSyncPersistentDataPath: true,
+      // Чёткость до 2× хватает пиксельной графике и бережёт батарею телефона.
+      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2)
+    };
+    createUnityInstance(canvas, config, function (progress) {
+      fill.style.width = Math.round(progress * 100) + "%";
+    }).then(function (instance) {
+      loader.style.display = "none";
+      window.zimovka = instance;
+    }).catch(function (message) {
+      document.querySelector("#status").style.display = "none";
+      var error = document.querySelector("#error");
+      error.style.display = "block";
+      error.textContent = "Не получилось запустить игру: " + message;
+    });
+  </script>
+</body>
+</html>
